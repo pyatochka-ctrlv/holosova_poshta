@@ -140,6 +140,9 @@ h1{font-weight:700;font-size:136px;line-height:1.06;margin:38px 0 34px}
 #menuBtn i{display:inline-block;width:11px;height:11px;border-radius:50%;background:currentColor;margin:0 5px}
 #menuBtn:hover,#menuBtn[aria-expanded=true]{opacity:1}
 body.dark #menuBtn{color:#fff}
+#reset{position:absolute;right:20px;bottom:62px;width:72px;height:72px;border-radius:50%;background:#fff;border:4px solid var(--ink);display:flex;align-items:center;justify-content:center;transition:transform .18s var(--spring)}
+#reset:hover{transform:scale(1.08);background:var(--yellow)}
+#oReset{position:absolute;left:50%;top:880px;translate:-50% 0}
 #menu{position:absolute;right:30px;bottom:74px;padding:26px;border-radius:40px;display:flex;flex-direction:column;gap:14px;width:470px}
 #menu button{font-size:40px;font-weight:700;text-align:left;padding:14px 28px 18px;border-radius:26px;border:4px solid transparent}
 #menu button:hover{background:var(--yellow);border-color:var(--ink)}
@@ -266,9 +269,10 @@ body.dark #menuBtn{color:#fff}
     <div class="art" id="iArt"></div>
   </section>
   <section class="scene" id="outro">
-    <div id="oDeco"></div><div class="three" id="oIcons"></div><div id="oText"></div>
+    <div id="oDeco"></div><div class="three" id="oIcons"></div><div id="oText"></div><button class="btn" id="oReset"></button>
   </section>
   <div id="fx"></div>
+  <button id="reset"></button>
   <button id="menuBtn" aria-expanded="false"><i></i><i></i><i></i></button>
   <div id="menu" class="card" hidden>
     <button id="mSound"></button><button id="mFinale"></button><button id="mFull"></button><button id="mRestart"></button>
@@ -487,7 +491,8 @@ function build(){
   $('back').innerHTML=`<svg width="42" height="36" viewBox="0 0 46 40"><path d="M20 5L5 20L20 35M6 20H42" ${LN} stroke-width="8"/></svg><span></span>`;$('back').lastChild.textContent=T.buttons.back;
   set('finText',T.finale.lead);$('gold').setAttribute('aria-label',T.finale.lead);set('oText',T.outro);
   $('menuBtn').setAttribute('aria-label',T.menu.open);
-  set('mFinale',T.menu.toFinale);set('mFull',T.menu.fullscreen);set('mRestart',T.menu.restart);set('cText',T.menu.confirm);set('cYes',T.menu.yes);set('cNo',T.menu.no);
+  set('mFinale',T.menu.toFinale);set('mFull',T.menu.fullscreen);set('mRestart',T.menu.restart);set('oReset',T.menu.restart);
+  $('reset').setAttribute('aria-label',T.menu.restart);$('reset').innerHTML=`<svg width="42" height="42" viewBox="0 0 42 42"><path d="M9 13A15 15 0 1 1 6 24M8 3V14H19" ${LN}/></svg>`;set('cText',T.menu.confirm);set('cYes',T.menu.yes);set('cNo',T.menu.no);
 
   /* заставка: Хвилюнчик витрушує сумку */
   const env=(i,x,y,r,d)=>`<g transform="translate(${x} ${y}) rotate(${r})"><g class="drop" style="--d:${d}s">${envFront(i)}</g></g>`;
@@ -525,7 +530,7 @@ function build(){
   }
   $('gold').innerHTML=`<svg class="in" width="420" height="300" viewBox="0 0 280 200">${goldEnv()}</svg>`;
   lines($('gift'),T.finale.phrase);
-  $('oDeco').innerHTML=`<svg width="1920" height="1080">${confetti([['r',90,150,B,45],['c',110,420,C],['s',90,640,G,.2],['r',150,900,Y,20],['s',420,960,V,.4],['r',700,900,C,-30],['c',960,980,B],['r',1230,900,G,30],['s',1500,970,C,.1],['c',1790,880,Y],['r',1830,620,V,-40],['s',1820,170,Y,.3],['c',1840,400,G],['s',700,62,C,.1],['r',1210,60,B,12]])}</svg>`;
+  $('oDeco').innerHTML=`<svg width="1920" height="1080">${confetti([['r',90,150,B,45],['c',110,420,C],['s',90,640,G,.2],['r',150,900,Y,20],['s',420,960,V,.4],['r',600,900,C,-30],['r',1330,900,G,30],['s',1500,970,C,.1],['c',1790,880,Y],['r',1830,620,V,-40],['s',1820,170,Y,.3],['c',1840,400,G],['s',700,62,C,.1],['r',1210,60,B,12]])}</svg>`;
 }
 
 /* ================= СТАН ================= */
@@ -597,7 +602,7 @@ function view(v){                         /* v: сцена або перехід
   for(const id of ['intro','world','outro'])$(id).classList.toggle('on',id===sc);
   for(const id of ['letter','done','final','retry'])$(id).classList.toggle('on',(UI[v]||[]).includes(id));
   const fin=v==='finale'||v==='gift'||v==='dark';
-  document.body.classList.toggle('dark',fin);
+  document.body.classList.toggle('dark',fin);$('reset').hidden=sc!=='world';
   $('world').classList.toggle('pick',v==='town');$('world').classList.toggle('choose',v==='letter');
   $('slots').classList.toggle('away',['letter','done','fly','retry'].includes(v));
   $('finText').hidden=$('gold').hidden=v!=='finale';$('gift').hidden=$('giftNext').hidden=v!=='gift';
@@ -819,13 +824,13 @@ function bind(){
   tap('hint',hint);tap('again',again);tap('back',()=>S.scene==='letter'&&back());
   tap('gold',()=>S.scene==='finale'&&openGift());tap('gift',cheer);tap('giftNext',outro);
   /* після доставки: «Далі» або будь-де на екрані */
-  document.addEventListener('click',e=>{if(S.scene==='done'&&!busy&&!swallow&&!e.target.closest('#menu,#menuBtn'))next();});
+  document.addEventListener('click',e=>{if(S.scene==='done'&&!busy&&!swallow&&!e.target.closest('#menu,#menuBtn,#reset'))next();});
   tap('menuBtn',()=>menu($('menu').hidden));
   tap('mSound',()=>{sound=!sound;store.set('sound',sound);soundLabel();if(!sound){if(ac)ac.suspend();}else if(S.scene!=='intro'){audio();if(S.scene!=='letter')play('ding');}});
   tap('mFinale',()=>{menu(false);audio();toFinale();});
   tap('mFull',()=>{menu(false);const d=document,r=d.documentElement;try{const p=d.fullscreenElement?d.exitFullscreen():r.requestFullscreen&&r.requestFullscreen();if(p&&p.catch)p.catch(()=>{});}catch(e){}});
-  tap('mRestart',()=>{$('confirm').hidden=false;});tap('cNo',()=>menu(false));tap('cYes',()=>{menu(false);restart();});
-  addEventListener('pointerdown',e=>{swallow=false;if(!$('menu').hidden&&!e.target.closest('#menu,#menuBtn')){menu(false);swallow=true;}if(S.scene!=='intro')audio();},true);
+  tap('mRestart',()=>{$('confirm').hidden=false;});tap('reset',()=>{const on=$('confirm').hidden;menu(on);$('confirm').hidden=!on;});tap('oReset',()=>S.scene==='outro'&&restart());tap('cNo',()=>menu(false));tap('cYes',()=>{menu(false);restart();});
+  addEventListener('pointerdown',e=>{swallow=false;if(!$('menu').hidden&&!e.target.closest('#menu,#menuBtn,#reset')){menu(false);swallow=true;}if(S.scene!=='intro')audio();},true);
   addEventListener('resize',fit);
   addEventListener('keydown',e=>{
     if(e.ctrlKey||e.metaKey||e.altKey)return;
